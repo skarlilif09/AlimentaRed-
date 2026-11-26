@@ -1,0 +1,48 @@
+<a class="saltar" href="#contenido" (click)="saltar(contenido, $event)">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="ancho barra-fila">
+    <a routerLink="/" class="marca">AlimentaRed <small>Huancayo</small></a>
+
+    <button type="button" class="boton claro boton-menu" (click)="menuAbierto.set(!menuAbierto())"
+      [attr.aria-expanded]="menuAbierto()" aria-controls="menu">Menú</button>
+
+    <nav id="menu" class="menu" [class.abierto]="menuAbierto()">
+      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+      <a routerLink="/donaciones" routerLinkActive="activo">Donaciones</a>
+      @if (auth.usuario(); as usuario) {
+        @if (usuario.rol === 'donante') {
+          <a routerLink="/mi-panel" routerLinkActive="activo">
+            Mi panel
+            @if (solicitudes.avisos()) { <span class="aviso">{{ solicitudes.avisos() }}</span> }
+          </a>
+        }
+        @if (usuario.rol === 'beneficiario') {
+          <a routerLink="/mis-solicitudes" routerLinkActive="activo">
+            Mis solicitudes
+            @if (solicitudes.avisos()) { <span class="aviso">{{ solicitudes.avisos() }}</span> }
+          </a>
+        }
+        @if (usuario.rol === 'administrador') {
+          <a routerLink="/administracion" routerLinkActive="activo">Administración</a>
+        }
+        <a routerLink="/perfil" routerLinkActive="activo">Mi perfil</a>
+        <button type="button" class="boton claro" (click)="auth.cerrar()">Cerrar sesión</button>
+      } @else {
+        <a routerLink="/acceso" class="boton">Iniciar sesión</a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main id="contenido" #contenido tabindex="-1" class="ancho">
+  <router-outlet />
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <strong>AlimentaRed</strong>
+    <p>Proyecto académico de Programación Web, Universidad Continental (Huancayo). La plataforma
+      conecta a las personas; el donante responde por el estado de los alimentos.</p>
+  </div>
+</footer>

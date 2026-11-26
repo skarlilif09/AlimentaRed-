@@ -1,0 +1,67 @@
+<h1>{{ id() ? 'Editar alimento' : 'Publicar un alimento' }}</h1>
+
+@if (cargado()) {
+  <form class="tarjeta angosto" (ngSubmit)="guardar()">
+    <label>Nombre del alimento
+      <input name="titulo" [(ngModel)]="datos.titulo" minlength="3" maxlength="80" required />
+    </label>
+    <div class="par">
+      <label>Categoría
+        <select name="categoria" [(ngModel)]="datos.categoria_id">
+          @for (c of categorias(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }
+        </select>
+      </label>
+      <label>Fotografía (JPG, PNG o WEBP, hasta 3 MB)
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" />
+      </label>
+    </div>
+    <label>Descripción
+      <textarea name="descripcion" [(ngModel)]="datos.descripcion" minlength="10" maxlength="500" rows="3" required></textarea>
+    </label>
+    <div class="par">
+      <label>Cantidad
+        <input type="number" name="cantidad" [(ngModel)]="datos.cantidad_total" min="1" required />
+      </label>
+      <label>Unidad
+        <select name="unidad" [(ngModel)]="datos.unidad">
+          @for (u of unidades; track u) { <option [value]="u">{{ u }}</option> }
+        </select>
+      </label>
+    </div>
+    <div class="par">
+      <label>Fecha de vencimiento
+        <input type="date" name="vence" [(ngModel)]="datos.fecha_vencimiento" [min]="hoy" required />
+      </label>
+      <label>Se puede recoger hasta
+        <input type="datetime-local" name="limite" [(ngModel)]="datos.limite_recojo" required />
+      </label>
+    </div>
+    <label>Cómo conservarlo
+      <input name="conservacion" [(ngModel)]="datos.conservacion" maxlength="150" required />
+    </label>
+    <label class="casilla">
+      <input type="checkbox" name="frio" [(ngModel)]="datos.requiere_refrigeracion" /> Necesita refrigeración
+    </label>
+    <div class="par">
+      <label>Distrito
+        <select name="distrito" [(ngModel)]="datos.distrito">
+          @for (d of distritos; track d) { <option [value]="d">{{ d }}</option> }
+        </select>
+      </label>
+      <label>Dirección de recojo
+        <input name="direccion" [(ngModel)]="datos.direccion_recojo" minlength="5" maxlength="150" required />
+      </label>
+    </div>
+    <label class="casilla mensaje">
+      <input type="checkbox" name="declara" [(ngModel)]="datos.declara_buen_estado" />
+      Declaro que el alimento está en buen estado, no ha vencido y se conservó correctamente.
+    </label>
+    @if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+    <div class="botones">
+      <button class="boton" [disabled]="enviando()">{{ id() ? 'Guardar cambios' : 'Publicar alimento' }}</button>
+      <a class="boton claro" routerLink="/mi-panel">Cancelar</a>
+    </div>
+  </form>
+} @else if (error()) {
+  <p class="mensaje error" role="alert">{{ error() }}</p>
+}

@@ -1,0 +1,50 @@
+<p><a routerLink="/donaciones">Volver a donaciones</a></p>
+
+@if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+
+@if (alimento(); as a) {
+  <div class="dos-columnas">
+    <div>
+      <img class="foto-grande" [src]="foto(a)" [alt]="a.titulo" />
+      <div class="tarjeta"><strong>{{ a.donante }}</strong><p class="suave">Distrito de {{ a.distrito }}</p></div>
+    </div>
+
+    <div class="tarjeta">
+      <span class="etiqueta">{{ a.categoria }}</span>
+      <h1>{{ a.titulo }}</h1>
+      <p>{{ a.descripcion }}</p>
+
+      <dl class="datos">
+        <div><dt>Cantidad disponible</dt><dd>{{ a.cantidad_disponible }} {{ a.unidad }}</dd></div>
+        <div><dt>Vence</dt><dd>{{ a.fecha_vencimiento | date: "d 'de' MMMM 'de' y" }}</dd></div>
+        <div><dt>Recoger hasta</dt><dd>{{ a.limite_recojo | date: "d 'de' MMMM, h:mm a" }}</dd></div>
+        <div><dt>Conservación</dt><dd>{{ a.conservacion }}</dd></div>
+        <div><dt>Refrigeración</dt><dd>{{ a.requiere_refrigeracion ? 'Sí necesita' : 'No necesita' }}</dd></div>
+        <div><dt>Dirección de recojo</dt><dd>{{ a.direccion_recojo ?? 'Inicia sesión para verla' }}</dd></div>
+      </dl>
+
+      <p class="mensaje">El donante declaró que este alimento está en buen estado. Revísalo al recogerlo y
+        no lo consumas si notas algo extraño.</p>
+
+      @if (!auth.usuario()) {
+        <a class="boton ancho-total" routerLink="/acceso">Inicia sesión para solicitar</a>
+      } @else if (auth.usuario()?.rol === 'beneficiario') {
+        @if (enviada()) {
+          <p class="mensaje exito" role="status">Solicitud enviada. Revisa la respuesta en
+            <a routerLink="/mis-solicitudes">Mis solicitudes</a>.</p>
+        } @else if (a.estado === 'disponible') {
+          <form (ngSubmit)="solicitar(a)">
+            <label>¿Cuánto necesitas? ({{ a.unidad }})
+              <input type="number" name="cantidad" [(ngModel)]="cantidad" min="1" [max]="a.cantidad_disponible" required />
+            </label>
+            <label>Mensaje para el donante (opcional)
+              <textarea name="mensaje" [(ngModel)]="mensaje" maxlength="300" rows="2"></textarea>
+            </label>
+            @if (errorEnvio()) { <p class="mensaje error" role="alert">{{ errorEnvio() }}</p> }
+            <button class="boton ancho-total">Solicitar esta donación</button>
+          </form>
+        }
+      }
+    </div>
+  </div>
+}

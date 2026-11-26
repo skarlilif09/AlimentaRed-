@@ -1,0 +1,63 @@
+<div class="encabezado">
+  <div>
+    <h1>Hola, {{ auth.usuario()?.nombre }}</h1>
+    <p class="suave">Donante en {{ auth.usuario()?.distrito }}</p>
+  </div>
+  <a class="boton" routerLink="/mi-panel/publicar">Publicar alimento</a>
+</div>
+
+<div class="resumen">
+  <div class="tarjeta"><strong>{{ activas() }}</strong> Publicaciones activas</div>
+  <div class="tarjeta"><strong>{{ contar('pendiente') }}</strong> Solicitudes por responder</div>
+  <div class="tarjeta"><strong>{{ contar('entregada') }}</strong> Donaciones entregadas</div>
+</div>
+
+<div class="pestanas">
+  <button type="button" [class.activo]="pestana() === 'alimentos'" (click)="pestana.set('alimentos')">Mis alimentos</button>
+  <button type="button" [class.activo]="pestana() === 'solicitudes'" (click)="pestana.set('solicitudes')">
+    Solicitudes recibidas
+    @if (contar('pendiente')) { <span class="aviso">{{ contar('pendiente') }}</span> }
+  </button>
+</div>
+
+@if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+
+@if (pestana() === 'alimentos') {
+  @for (a of alimentos(); track a.id) {
+    <article class="tarjeta fila">
+      <img [src]="foto(a)" [alt]="a.titulo" />
+      <div class="crece">
+        <h3>{{ a.titulo }}</h3>
+        <p>Quedan {{ a.cantidad_disponible }} de {{ a.cantidad_total }} {{ a.unidad }}.
+          Recojo hasta {{ a.limite_recojo | date: 'd/M, h:mm a' }}</p>
+      </div>
+      <span class="etiqueta">{{ a.estado }}</span>
+      <a class="boton claro" [routerLink]="['/mi-panel/editar', a.id]">Editar</a>
+      <button type="button" class="boton peligro" (click)="eliminar(a)">Eliminar</button>
+    </article>
+  } @empty {
+    <p>Todavía no has publicado alimentos.</p>
+  }
+} @else {
+  @for (s of recibidas(); track s.id) {
+    <article class="tarjeta fila">
+      <div class="crece">
+        <h3>{{ s.titulo }}</h3>
+        <p>{{ s.beneficiario }} pide {{ s.cantidad }} {{ s.unidad }}</p>
+        @if (s.mensaje) { <p class="suave">Mensaje: {{ s.mensaje }}</p> }
+      </div>
+      <span class="etiqueta {{ s.estado }}">{{ s.estado }}</span>
+      @if (s.estado === 'pendiente') {
+        <button type="button" class="boton" (click)="cambiar(s, 'aceptada')">Aceptar</button>
+        <button type="button" class="boton peligro" (click)="cambiar(s, 'rechazada')">Rechazar</button>
+      }
+      @if (s.estado === 'aceptada') {
+        <a class="boton" [href]="s.whatsapp" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <button type="button" class="boton claro" (click)="cambiar(s, 'entregada')">Marcar entregada</button>
+        <button type="button" class="boton peligro" (click)="cambiar(s, 'cancelada')">Cancelar</button>
+      }
+    </article>
+  } @empty {
+    <p>No tienes solicitudes.</p>
+  }
+}

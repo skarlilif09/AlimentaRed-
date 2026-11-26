@@ -1,0 +1,18 @@
+<h1>Mi perfil</h1>
+<form class="tarjeta angosto" (ngSubmit)="guardar()">
+  <p class="suave">{{ auth.usuario()?.correo }} · {{ auth.usuario()?.rol }}</p>
+  <label>Nombre completo o de la organización
+    <input name="nombre" [(ngModel)]="datos.nombre" minlength="3" maxlength="100" required />
+  </label>
+  <label>Celular o WhatsApp
+    <input type="tel" name="telefono" [(ngModel)]="datos.telefono" pattern="9[0-9]{8}" maxlength="9" required />
+  </label>
+  <label>Distrito
+    <select name="distrito" [(ngModel)]="datos.distrito">
+      @for (d of distritos; track d) { <option [value]="d">{{ d }}</option> }
+    </select>
+  </label>
+  @if (mensaje()) { <p class="mensaje exito" role="status">{{ mensaje() }}</p> }
+  @if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+  <button class="boton">Guardar cambios</button>
+</form>

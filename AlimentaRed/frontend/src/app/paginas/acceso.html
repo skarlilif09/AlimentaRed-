@@ -1,0 +1,63 @@
+<h1>Ingresa a AlimentaRed</h1>
+
+<div class="dos-columnas acceso">
+  <form class="tarjeta" (ngSubmit)="ingresar()">
+    <h2>Ya tengo cuenta</h2>
+    <label>Correo electrónico
+      <input type="email" name="correo" [(ngModel)]="ingreso.correo" autocomplete="username" required />
+    </label>
+    <label>Contraseña
+      <input [type]="verClave ? 'text' : 'password'" name="clave" [(ngModel)]="ingreso.clave"
+        autocomplete="current-password" required />
+    </label>
+    <label class="casilla"><input type="checkbox" name="ver" [(ngModel)]="verClave" /> Mostrar contraseña</label>
+    @if (errorIngreso()) { <p class="mensaje error" role="alert">{{ errorIngreso() }}</p> }
+    <button class="boton ancho-total">Iniciar sesión</button>
+  </form>
+
+  <form class="tarjeta" (ngSubmit)="registrar()">
+    <h2>Crear una cuenta</h2>
+    <fieldset class="opciones">
+      <legend>¿Qué quieres hacer?</legend>
+      <label class="casilla" [class.elegida]="nuevo.rol === 'donante'">
+        <input type="radio" name="rol" value="donante" [(ngModel)]="nuevo.rol" />
+        <span><strong>Donar alimentos</strong> Panadería, restaurante, mercado u otro negocio.</span>
+      </label>
+      <label class="casilla" [class.elegida]="nuevo.rol === 'beneficiario'">
+        <input type="radio" name="rol" value="beneficiario" [(ngModel)]="nuevo.rol" />
+        <span><strong>Recibir alimentos</strong> Comedor, olla común, organización o familia.</span>
+      </label>
+    </fieldset>
+    <label>Nombre completo o de la organización
+      <input name="nombre" [(ngModel)]="nuevo.nombre" minlength="3" maxlength="100" required />
+    </label>
+    <div class="par">
+      <label>Correo electrónico
+        <input type="email" name="correoNuevo" [(ngModel)]="nuevo.correo" required />
+      </label>
+      <label>Celular o WhatsApp
+        <input type="tel" name="telefono" [(ngModel)]="nuevo.telefono" pattern="9[0-9]{8}" maxlength="9" required />
+      </label>
+    </div>
+    <label>Distrito
+      <select name="distrito" [(ngModel)]="nuevo.distrito">
+        @for (d of distritos; track d) { <option [value]="d">{{ d }}</option> }
+      </select>
+    </label>
+    <div class="par">
+      <label>Contraseña
+        <input type="password" name="claveNueva" [(ngModel)]="nuevo.clave" minlength="8" autocomplete="new-password" required />
+      </label>
+      <label>Repite la contraseña
+        <input type="password" name="repetir" [(ngModel)]="nuevo.repetir" autocomplete="new-password" required />
+      </label>
+    </div>
+    <p class="suave">Mínimo 8 caracteres, con letras y números.</p>
+    <label class="casilla">
+      <input type="checkbox" name="acepta" [(ngModel)]="nuevo.acepta_datos" />
+      Acepto que mis datos de contacto se usen para coordinar donaciones (Ley N.° 29733).
+    </label>
+    @if (errorRegistro()) { <p class="mensaje error" role="alert">{{ errorRegistro() }}</p> }
+    <button class="boton ancho-total">Registrarme</button>
+  </form>
+</div>

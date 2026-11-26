@@ -1,0 +1,14 @@
+# Versiones con las que se probó el proyecto (Python 3.11 a 3.15)
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.9
+pyodbc==5.5.0
+pydantic[email]==2.14.4
+pydantic-settings==2.16.3
+pyjwt==2.15.1
+bcrypt==5.0.0
+pillow==13.0.0
+python-multipart==0.0.34
+tzdata==2026.6
+pytest==9.2.0
+httpx==0.28.1

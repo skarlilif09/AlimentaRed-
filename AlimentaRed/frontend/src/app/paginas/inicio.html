@@ -1,0 +1,39 @@
+<section class="portada">
+  <div>
+    <h1>Compartir alimentos puede cambiar una vida</h1>
+    <p>Conectamos a panaderías, restaurantes y mercados de Huancayo que tienen alimentos en buen
+      estado con comedores, organizaciones y familias que los necesitan.</p>
+    <div class="botones">
+      <a class="boton" routerLink="/donaciones">Ver donaciones disponibles</a>
+      <a class="boton claro" routerLink="/acceso" [queryParams]="{ rol: 'donante' }">Quiero donar</a>
+    </div>
+    @if (cifras(); as c) {
+      <dl class="cifras">
+        <div><dt>Alimentos disponibles</dt><dd>{{ c.alimentos_disponibles }}</dd></div>
+        <div><dt>Entregas completadas</dt><dd>{{ c.entregas_completadas }}</dd></div>
+        <div><dt>Donantes registrados</dt><dd>{{ c.donantes }}</dd></div>
+      </dl>
+    }
+  </div>
+  <img src="img/portada.jpg" alt="Cajas con arándanos frescos" />
+</section>
+
+<h2>¿Cómo funciona?</h2>
+<ol class="pasos">
+  <li class="tarjeta"><span>1</span><h3>Se publica el alimento</h3>
+    <p>El donante registra la cantidad, el vencimiento, cómo conservarlo y hasta qué hora recogerlo.</p></li>
+  <li class="tarjeta"><span>2</span><h3>Se envía la solicitud</h3>
+    <p>La persona u organización indica cuánto necesita. El donante acepta o rechaza.</p></li>
+  <li class="tarjeta"><span>3</span><h3>Se coordina el recojo</h3>
+    <p>Al aceptarse, ambos pueden escribirse por WhatsApp. No hay pagos ni cobros.</p></li>
+</ol>
+
+<h2>Alimentos para recoger</h2>
+@if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+<div class="rejilla">
+  @for (alimento of recientes(); track alimento.id) {
+    <app-tarjeta-alimento [alimento]="alimento" />
+  } @empty {
+    @if (!error()) { <p>Por ahora no hay alimentos publicados.</p> }
+  }
+</div>

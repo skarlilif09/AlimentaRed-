@@ -1,0 +1,28 @@
+<h1>Mis solicitudes</h1>
+
+@if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+
+@for (s of lista(); track s.id) {
+  <article class="tarjeta fila">
+    <div class="crece">
+      <h3>
+        <a [routerLink]="['/donaciones', s.publicacion_id]">{{ s.titulo }}</a>
+        @if (s.respuesta_nueva) { <span class="aviso">Respuesta nueva</span> }
+      </h3>
+      <p>Pediste {{ s.cantidad }} {{ s.unidad }} a {{ s.donante }}</p>
+      @if (s.estado === 'aceptada') {
+        <p><strong>Recoge hasta el {{ s.limite_recojo | date: "d 'de' MMMM, h:mm a" }}</strong>
+          en {{ s.direccion_recojo }}.</p>
+      }
+    </div>
+    <span class="etiqueta {{ s.estado }}">{{ s.estado }}</span>
+    @if (s.whatsapp) {
+      <a class="boton" [href]="s.whatsapp" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    }
+    @if (s.estado === 'pendiente' || s.estado === 'aceptada') {
+      <button type="button" class="boton peligro" (click)="cancelar(s)">Cancelar solicitud</button>
+    }
+  </article>
+} @empty {
+  <p>Todavía no has enviado solicitudes. <a routerLink="/donaciones">Ver donaciones</a></p>
+}

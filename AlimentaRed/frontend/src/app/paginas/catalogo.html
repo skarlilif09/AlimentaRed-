@@ -1,0 +1,40 @@
+<h1>Alimentos disponibles en Huancayo</h1>
+<p>Alimentos en buen estado, listos para recoger.</p>
+
+<form class="tarjeta filtros" (ngSubmit)="cargar(1)">
+  <label>Buscar alimento
+    <input type="search" name="buscar" [(ngModel)]="buscar" maxlength="60" placeholder="Frutas, café..." />
+  </label>
+  <label>Categoría
+    <select name="categoria" [(ngModel)]="categoria_id">
+      <option [ngValue]="0">Todas</option>
+      @for (c of categorias(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }
+    </select>
+  </label>
+  <label>Distrito
+    <select name="distrito" [(ngModel)]="distrito">
+      <option value="">Todos</option>
+      @for (d of distritos; track d) { <option [value]="d">{{ d }}</option> }
+    </select>
+  </label>
+  <button class="boton">Buscar</button>
+  <button type="button" class="boton claro" (click)="limpiar()">Limpiar</button>
+</form>
+
+@if (error()) { <p class="mensaje error" role="alert">{{ error() }}</p> }
+
+@if (resultado(); as r) {
+  <p aria-live="polite">{{ r.total }} publicaciones encontradas</p>
+  <div class="rejilla">
+    @for (alimento of r.items; track alimento.id) {
+      <app-tarjeta-alimento [alimento]="alimento" />
+    } @empty {
+      <p>No se encontraron alimentos con esos filtros.</p>
+    }
+  </div>
+  <div class="paginas">
+    <button type="button" class="boton claro" [disabled]="r.pagina <= 1" (click)="cargar(r.pagina - 1)">Anterior</button>
+    <span>Página {{ r.pagina }} de {{ r.paginas }}</span>
+    <button type="button" class="boton claro" [disabled]="r.pagina >= r.paginas" (click)="cargar(r.pagina + 1)">Siguiente</button>
+  </div>
+}
